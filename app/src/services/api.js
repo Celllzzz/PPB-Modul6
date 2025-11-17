@@ -25,9 +25,23 @@ export const Api = {
   getSensorReadings() {
     return request("/api/readings");
   },
+  // TAMBAHKAN FUNGSI INI
+  deleteSensorReading(id) {
+    return request(`/api/readings/${id}`, {
+      method: "DELETE",
+    });
+  },
+
   getThresholds() {
     return request("/api/thresholds");
   },
+  // TAMBAHKAN FUNGSI INI
+  deleteThreshold(id) {
+    return request(`/api/thresholds/${id}`, {
+      method: "DELETE",
+    });
+  },
+
   createThreshold(payload) {
     return request("/api/thresholds", {
       method: "POST",

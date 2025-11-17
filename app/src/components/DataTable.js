@@ -9,7 +9,11 @@ export function DataTable({ columns, data, keyExtractor }) {
     <View style={styles.container}>
       <View style={styles.headerRow}>
         {columns.map((column) => (
-          <Text key={column.key} style={[styles.cell, styles.headerCell]}>
+          <Text 
+            key={column.key} 
+            // MODIFIKASI BARIS INI
+            style={[styles.cell, styles.headerCell, { flex: column.flex ?? 1 }]}
+          >
             {column.title}
           </Text>
         ))}
@@ -18,7 +22,11 @@ export function DataTable({ columns, data, keyExtractor }) {
         data.map((item, index) => (
           <View key={keyExtractor ? keyExtractor(item, index) : index} style={styles.dataRow}>
             {columns.map((column) => (
-              <Text key={column.key} style={styles.cell}>
+              <Text 
+                key={column.key} 
+                // MODIFIKASI BARIS INI
+                style={[styles.cell, { flex: column.flex ?? 1 }]}
+              >
                 {column.render ? column.render(item[column.key], item) : item[column.key]}
               </Text>
             ))}
@@ -49,7 +57,7 @@ const styles = StyleSheet.create({
     borderTopColor: "#f0f0f0",
   },
   cell: {
-    flex: 1,
+    // flex: 1, // Hapus flex: 1 dari sini
     padding: 12,
     fontSize: 14,
   },

@@ -22,6 +22,7 @@ export function ControlScreen() {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [deletingId, setDeletingId] = useState(null); // State untuk melacak ID yang sedang dihapus
 
   const fetchHistory = useCallback(async () => {
     setLoading(true);
@@ -63,6 +64,20 @@ export function ControlScreen() {
       setSubmitting(false);
     }
   }, [thresholdValue, note, fetchHistory]);
+
+  // Fungsi untuk menangani hapus
+  const handleDeleteThreshold = useCallback(async (id) => {
+    setDeletingId(id);
+    setError(null);
+    try {
+      await Api.deleteThreshold(id);
+      await fetchHistory(); // Muat ulang data setelah sukses hapus
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDeletingId(null);
+    }
+  }, [fetchHistory]);
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
@@ -113,18 +128,40 @@ export function ControlScreen() {
             {
               key: "created_at",
               title: "Saved At",
+              flex: 1.5,
               render: (value) => (value ? new Date(value).toLocaleString() : "--"),
             },
             {
               key: "value",
-              title: "Threshold (°C)",
+              title: "Thresh. (°C)",
+              flex: 1,
               render: (value) =>
                 typeof value === "number" ? `${Number(value).toFixed(2)}` : "--",
             },
             {
               key: "note",
               title: "Note",
+              flex: 1,
               render: (value) => value || "-",
+            },
+            // KOLOM BARU UNTUK TOMBOL HAPUS
+            {
+              key: "actions",
+              title: "Action",
+              flex: 0.7,
+              render: (value, item) => (
+                <TouchableOpacity
+                  style={styles.deleteButton}
+                  onPress={() => handleDeleteThreshold(item.id)}
+                  disabled={deletingId === item.id}
+                >
+                  {deletingId === item.id ? (
+                    <ActivityIndicator size="small" color="#c82333" />
+                  ) : (
+                    <Text style={styles.deleteButtonText}>Hapus</Text>
+                  )}
+                </TouchableOpacity>
+              ),
             },
           ]}
           data={history}
@@ -206,5 +243,19 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: "600",
+  },
+  // STYLE UNTUK TOMBOL HAPUS
+  deleteButton: {
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    borderRadius: 4,
+    backgroundColor: "#ffebee",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  deleteButtonText: {
+    color: "#c82333",
+    fontWeight: "500",
+    fontSize: 12,
   },
 });

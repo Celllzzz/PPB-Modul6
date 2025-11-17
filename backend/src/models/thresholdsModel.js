@@ -55,4 +55,10 @@ export const ThresholdsModel = {
     if (error) throw error;
     return normalize(data);
   },
+
+  async delete(id) {
+    const { error } = await supabase.from(TABLE).delete().match({ id });
+    if (error) throw error;
+    return true;
+  },
 };

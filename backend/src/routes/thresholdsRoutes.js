@@ -6,5 +6,6 @@ const router = express.Router();
 router.get("/", ThresholdsController.list);
 router.post("/", ThresholdsController.create);
 router.get("/latest", ThresholdsController.latest);
+router.delete("/:id", ThresholdsController.delete);
 
 export default router;

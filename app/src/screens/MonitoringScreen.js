@@ -6,6 +6,7 @@ import {
   StyleSheet,
   RefreshControl,
   ActivityIndicator,
+  TouchableOpacity, // Import TouchableOpacity
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { useMqttSensor } from "../hooks/useMqttSensor.js";
@@ -19,6 +20,7 @@ export function MonitoringScreen() {
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [apiError, setApiError] = useState(null);
+  const [deletingId, setDeletingId] = useState(null); // State untuk melacak ID yang sedang dihapus
 
   const fetchReadings = useCallback(async () => {
     setLoading(true);
@@ -45,6 +47,20 @@ export function MonitoringScreen() {
       await fetchReadings();
     } finally {
       setRefreshing(false);
+    }
+  }, [fetchReadings]);
+
+  // Fungsi untuk menangani hapus
+  const handleDeleteReading = useCallback(async (id) => {
+    setDeletingId(id);
+    setApiError(null);
+    try {
+      await Api.deleteSensorReading(id);
+      await fetchReadings(); // Muat ulang data setelah sukses hapus
+    } catch (err) {
+      setApiError(err.message);
+    } finally {
+      setDeletingId(null);
     }
   }, [fetchReadings]);
 
@@ -80,19 +96,41 @@ export function MonitoringScreen() {
           {
             key: "recorded_at",
             title: "Timestamp",
+            flex: 1.5, // Beri ruang lebih
             render: (value) => (value ? new Date(value).toLocaleString() : "--"),
           },
           {
             key: "temperature",
-            title: "Temperature (°C)",
+            title: "Temp (°C)", // Persingkat judul
+            flex: 1,
             render: (value) =>
               typeof value === "number" ? `${Number(value).toFixed(2)}` : "--",
           },
           {
             key: "threshold_value",
-            title: "Threshold (°C)",
+            title: "Thresh. (°C)", // Persingkat judul
+            flex: 1,
             render: (value) =>
               typeof value === "number" ? `${Number(value).toFixed(2)}` : "--",
+          },
+          // KOLOM BARU UNTUK TOMBOL HAPUS
+          {
+            key: "actions",
+            title: "Action",
+            flex: 0.7, // Kolom lebih kecil
+            render: (value, item) => (
+              <TouchableOpacity
+                style={styles.deleteButton}
+                onPress={() => handleDeleteReading(item.id)}
+                disabled={deletingId === item.id}
+              >
+                {deletingId === item.id ? (
+                  <ActivityIndicator size="small" color="#c82333" />
+                ) : (
+                  <Text style={styles.deleteButtonText}>Hapus</Text>
+                )}
+              </TouchableOpacity>
+            ),
           },
         ]}
         data={readings}
@@ -150,5 +188,19 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: "600",
+  },
+  // STYLE UNTUK TOMBOL HAPUS
+  deleteButton: {
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    borderRadius: 4,
+    backgroundColor: "#ffebee", // Latar belakang merah muda
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  deleteButtonText: {
+    color: "#c82333", // Teks merah
+    fontWeight: "500",
+    fontSize: 12,
   },
 });
